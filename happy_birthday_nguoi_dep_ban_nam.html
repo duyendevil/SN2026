@@ -57,10 +57,64 @@ footer{margin-top:25px;font-weight:750;text-shadow:0 2px 8px #300044}
 @keyframes chibiFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
 @media(max-width:520px){.chibi-orbit{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px}.chibi{height:125px}}
 
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg,#38106b,#8b1d8f,#ed347d);
+  color: white;
+  text-align: center;
+}
+
+.intro-box {
+  max-width: 500px;
+  padding: 30px 20px;
+  border: 2px solid #ffffff80;
+  border-radius: 28px;
+  background: #ffffff20;
+  box-shadow: 0 15px 40px #24002c66;
+}
+
+.gift-icon {
+  font-size: 90px;
+  animation: bob 1.5s infinite ease-in-out;
+}
+
+.intro-box h1 {
+  font-size: 2rem;
+}
+
+#open-gift {
+  padding: 14px 28px;
+  border: 0;
+  border-radius: 30px;
+  background: #ff438e;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.intro-note {
+  font-size: 13px;
+  opacity: .85;
+}
 </style>
 </head>
 <body>
-<canvas id="fireworks"></canvas>
+<div id="intro-screen">
+  <div class="intro-box">
+    <div class="gift-icon">🎁</div>
+    <h1>CÓ MỘT MÓN QUÀ DÀNH CHO ANH ❤️</h1>
+    <p>Sẵn sàng nhận bất ngờ chưa, Người đẹp?</p>
+    <button id="open-gift">🎁 MỞ QUÀ NGAY</button>
+    <p class="intro-note">Nhấn để mở quà và bật nhạc sinh nhật nhé!</p>
+  </div>
+</div>
+  <canvas id="fireworks"></canvas>
 <main class="wrap">
   <div class="tag">✨ HÔM NAY LÀ NGÀY CỦA BẠN ✨</div>
   <h1>HAPPY<br><span>BIRTHDAY!</span></h1>
@@ -179,13 +233,40 @@ function tick(){
   if(step%3===0)playNote(notes[step%notes.length]/2,.3);
   step++;loopTimer=setTimeout(tick,250);
 }
+
+async function startMusic(){
+  if(!audioCtx){
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  }
+
+  if(audioCtx.state==='suspended'){
+    await audioCtx.resume();
+  }
+
+  if(!playing){
+    playing=true;
+    step=0;
+    tick();
+  }
+
+  document.getElementById('musicBtn').textContent='🔇 Tắt nhạc';
+}
+
 document.getElementById('musicBtn').addEventListener('click',async()=>{
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended')await audioCtx.resume();
-  playing=!playing;
-  if(playing){step=0;tick();document.getElementById('musicBtn').textContent='🔇 Tắt nhạc';}
-  else{clearTimeout(loopTimer);document.getElementById('musicBtn').textContent='🎵 Bật nhạc sinh nhật';}
+  if(playing){
+    playing=false;
+    clearTimeout(loopTimer);
+    document.getElementById('musicBtn').textContent='🎵 Bật nhạc sinh nhật';
+  }else{
+    await startMusic();
+  }
 });
+
+document.getElementById('open-gift').addEventListener('click',async()=>{
+  await startMusic();
+  document.getElementById('intro-screen').remove();
+});
+
 
 /* Game săn tim */
 const arena=document.getElementById('arena'),target=document.getElementById('target');
