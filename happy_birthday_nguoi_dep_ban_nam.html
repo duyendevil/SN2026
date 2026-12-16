@@ -215,51 +215,31 @@ document.getElementById('blowBtn').addEventListener('click',()=>{
   burst(W/2,H*.35);burst(W*.3,H*.4);burst(W*.7,H*.4);
 });
 
-/* Nhạc sinh nhật vui nhộn tự tổng hợp bằng Web Audio */
-let audioCtx=null,playing=false,loopTimer=null,step=0;
-const notes=[523.25,659.25,783.99,659.25,698.46,783.99,1046.5,783.99,659.25,587.33,659.25,783.99];
-function playNote(freq,duration=.22){
-  if(!audioCtx)return;
-  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-  osc.type='triangle';osc.frequency.value=freq;
-  gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.12,audioCtx.currentTime+.025);
-  gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);
-  osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration);
-}
-function tick(){
-  if(!playing)return;
-  playNote(notes[step%notes.length],.2);
-  if(step%3===0)playNote(notes[step%notes.length]/2,.3);
-  step++;loopTimer=setTimeout(tick,250);
+/* Nhạc sinh nhật */
+const birthdayMusic = new Audio('./music.mp3');
+birthdayMusic.loop = true;
+birthdayMusic.volume = 0.8;
+
+async function startMusic() {
+    try {
+        await birthdayMusic.play();
+        document.getElementById('musicBtn').textContent = '🔊 Tắt nhạc';
+    } catch (error) {
+        console.log('Lỗi phát nhạc:', error);
+    }
 }
 
-async function startMusic(){
-  if(!audioCtx){
-    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  }
-
-  if(audioCtx.state==='suspended'){
-    await audioCtx.resume();
-  }
-
-  if(!playing){
-    playing=true;
-    step=0;
-    tick();
-  }
-
-  document.getElementById('musicBtn').textContent='🔇 Tắt nhạc';
+function stopMusic() {
+    birthdayMusic.pause();
+    document.getElementById('musicBtn').textContent = '🎵 Bật nhạc sinh nhật';
 }
 
-document.getElementById('musicBtn').addEventListener('click',async()=>{
-  if(playing){
-    playing=false;
-    clearTimeout(loopTimer);
-    document.getElementById('musicBtn').textContent='🎵 Bật nhạc sinh nhật';
-  }else{
-    await startMusic();
-  }
+document.getElementById('musicBtn').addEventListener('click', async () => {
+    if (birthdayMusic.paused) {
+        await startMusic();
+    } else {
+        stopMusic();
+    }
 });
 
 document.getElementById('open-gift').addEventListener('click',async()=>{
